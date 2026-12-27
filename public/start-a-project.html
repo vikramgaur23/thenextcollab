@@ -7,6 +7,17 @@
 <meta name="description" content="Tell The Next Collab about your launch, film or campaign. Fill in the blanks and we'll get back with ideas, creators and a plan.">
 <meta name="theme-color" content="#0b0b12">
 <link rel="canonical" href="https://thenextcollab.com/start-a-project">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Next Collab">
+<meta property="og:title" content="Start a project — The Next Collab">
+<meta property="og:description" content="Planning a launch, film or campaign? Fill in the blanks and The Next Collab will get back within one working day.">
+<meta property="og:url" content="https://thenextcollab.com/start-a-project">
+<meta property="og:image" content="https://thenextcollab.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Start a project — The Next Collab">
+<meta name="twitter:image" content="https://thenextcollab.com/assets/og-image.jpg">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,6 +69,13 @@
   .sent .btns{display:flex;gap:12px;flex-wrap:wrap}
   .sent pre{white-space:pre-wrap;font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;font-size:15px;color:var(--ink-2);margin-top:28px}
 
+  .sent .received{font-size:clamp(44px,6.4vw,88px);line-height:1;letter-spacing:-0.045em;font-weight:800;color:var(--ink);margin:6px 0 24px}
+  .sent .received .serif{font-weight:400;letter-spacing:-0.02em}
+  .sent .received-sub{font-size:clamp(18px,1.8vw,22px);color:var(--ink-2);margin-bottom:34px;max-width:640px}
+  .sent .received-foot{margin-top:56px;font-size:17px;color:var(--muted)}
+  .received-foot a{color:var(--ink);font-weight:700}
+  .btn[disabled]{opacity:.6;cursor:wait;transform:none}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .alt-contact{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:100px}
   .alt-contact div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
   .alt-contact span{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
@@ -112,25 +130,31 @@
         <span style="white-space:nowrap"><button type="button" class="blank empty" data-picker="source" aria-haspopup="listbox" aria-expanded="false">pick one<span class="caret">▼</span></button>.</span>
       </p>
 
+      <input class="hp" type="checkbox" name="botcheck" id="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="error" id="error" role="alert"></div>
 
       <div class="brief-actions">
-        <button class="btn btn-grad" type="submit">Send this brief <span class="arrow">→</span></button>
+        <button class="btn btn-grad" type="submit" id="submit-btn">Send this brief <span class="arrow">→</span></button>
         <span class="consent">The Next Collab may contact me about this (<a href="/privacy">privacy</a>).</span>
       </div>
     </form>
 
-    <div class="sent" id="sent" aria-live="polite">
-      <span class="eyebrow">Brief ready</span>
-      <h2>We'll take it <span class="serif grad-text">from here.</span></h2>
-      <p>Your email app should have opened with the brief filled in. Just press send. If it didn't open, send the brief on WhatsApp or copy it below.</p>
+    <div class="sent" id="sent" aria-live="polite" tabindex="-1">
+      <p class="brief received">Sentence <span class="serif grad-text">received.</span></p>
+      <p class="received-sub">Someone from our team will write back, or call, within one working day.</p>
+      <button class="btn btn-dark" id="write-another" type="button">Write another <span class="arrow">→</span></button>
+      <p class="received-foot">We'll take it from here. And to the top. <a href="/#work">See our work.</a></p>
+    </div>
+
+    <div class="sent" id="fallback" aria-live="polite" tabindex="-1">
+      <p class="brief received">Almost <span class="serif grad-text">there.</span></p>
+      <p class="received-sub">Something went wrong on our side and your brief didn't go through. Send it to us on WhatsApp in one tap, or copy it and try again.</p>
       <div class="btns">
-        <a class="btn btn-dark" id="send-email" href="#">Open in email <span class="arrow">→</span></a>
-        <a class="btn btn-ghost" id="send-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <a class="btn btn-dark" id="send-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp <span class="arrow">→</span></a>
         <button class="btn btn-ghost" id="copy" type="button">Copy brief</button>
+        <button class="btn btn-ghost" id="try-again" type="button">Try again</button>
       </div>
       <pre id="brief-text"></pre>
-      <p style="margin-top:28px"><a href="/#work" style="color:var(--ink);font-weight:700">See our work →</a></p>
     </div>
 
     <div class="alt-contact">
@@ -155,12 +179,15 @@
 <script src="/assets/site.js"></script>
 <script>
 (function(){
+  // Briefs are emailed to this address through FormSubmit (formsubmit.co).
+  // The first brief ever sent triggers a one-time "Activate form" email to this inbox. Click it once.
   var TO_EMAIL='vikram@thenextcollab.com';
+  var FORM_ENDPOINT='https://formsubmit.co/ajax/'+TO_EMAIL;
   var TO_WA='917770808111';
 
   var OPTIONS={
     services:{multi:true,title:'Pick one or more',items:[
-      'LinkedIn influencer marketing','Influencer & creator marketing','Brand collaborations & partnerships','Social media management','Digital advertising & performance marketing','Content creation & media production','Brand strategy & communication','Event management & brand activations','Media planning & OOH advertising','LinkedIn seeding','Instagram seeding','Meme marketing','X seeding','Reddit seeding','Clipping','UGC','PR','Ad production','Stunt campaigns','YouTube as a service','Product Hunt launch','SaaS growth campaign','Content & creative','Full managed campaign'
+      'LinkedIn influencer marketing','Influencer & creator marketing','Brand collaborations & partnerships','Social media management','Digital advertising & performance marketing','Content creation & media production','Brand strategy & communication','Event management & brand activations','Media planning & OOH advertising','Meme marketing','Moment marketing','Creator management','LinkedIn seeding','Instagram seeding','X seeding','Reddit seeding','Clipping','UGC','PR','Ad production','Stunt campaigns','YouTube as a service','Product Hunt launch','SaaS growth campaign','Content & creative','Full managed campaign'
     ],write:'Something else, I\u2019ll type it',placeholder:'what you need'},
     budget:{multi:false,title:'Approximate budget',items:['under \u20b95 lakh','\u20b95\u201310 lakh','\u20b910\u201325 lakh','\u20b925 lakh+','not decided yet'],write:'Type my own',placeholder:'your budget',skip:'Skip this'},
     source:{multi:false,title:'How you found us',items:['LinkedIn','Instagram','Google search','a friend or colleague','one of your campaigns','an event or talk'],write:'Somewhere else, I\u2019ll type it',placeholder:'where'}
@@ -264,6 +291,7 @@
     if(!services){ var s=document.querySelector('[data-picker=services],input[data-custom=services]'); if(s) s.classList.add('invalid'); problems.push('what you need help with'); }
     if(!email && !phone){ document.getElementById('f-email').classList.add('invalid'); document.getElementById('f-phone').classList.add('invalid'); problems.push('an email or phone number'); }
     if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ document.getElementById('f-email').classList.add('invalid'); problems.push('a valid email'); }
+    if(phone){ var d=phone.replace(/[^0-9]/g,''); if(d.length<10||d.length>13||!/^[+0-9\s()-]+$/.test(phone)){ document.getElementById('f-phone').classList.add('invalid'); problems.push('a valid phone number (10 digits, with or without +91)'); } }
     if(problems.length){ err.textContent='Please add '+problems.join(', ')+'.'; return; }
 
     var lines=[
@@ -277,17 +305,47 @@
     ];
     var text=lines.join('\n');
     var subject='New project brief'+(brand?' — '+brand:' — '+name);
-    var mailto='mailto:'+TO_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text);
-    var wa='https://wa.me/'+TO_WA+'?text='+encodeURIComponent(text);
+        var wa='https://wa.me/'+TO_WA+'?text='+encodeURIComponent(text);
 
     document.getElementById('brief-text').textContent=text;
-    document.getElementById('send-email').href=mailto;
     document.getElementById('send-wa').href=wa;
-    document.getElementById('brief-form').style.display='none';
-    document.getElementById('sent').classList.add('show');
-    window.scrollTo({top:0,behavior:'smooth'});
-    window.location.href=mailto;
+
+    function show(id){
+      document.getElementById('brief-form').style.display='none';
+      ['sent','fallback'].forEach(function(x){ document.getElementById(x).classList.remove('show'); });
+      var el=document.getElementById(id); el.classList.add('show');
+      window.scrollTo({top:0,behavior:'smooth'}); el.focus({preventScroll:true});
+    }
+    if(document.getElementById('botcheck').checked){ show('sent'); return; }
+
+    var btn=document.getElementById('submit-btn'), label=btn.innerHTML;
+    btn.disabled=true; btn.innerHTML='Sending…';
+    fetch(FORM_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        _subject:subject,
+        _template:'table',
+        _captcha:'false',
+        _replyto:email||undefined,
+        Name:name, Company:brand||'-', Services:services, Project:project||'-',
+        Budget:budget||'Not shared', Email:email||'-', Phone:phone||'-', 'Found us on':source||'-',
+        Brief:text
+      })
+    }).then(function(r){ return r.json(); }).then(function(res){
+      btn.disabled=false; btn.innerHTML=label;
+      var ok=res && (res.success===true || res.success==='true');
+      if(ok && window.tncTrack) tncTrack('generate_lead',{form:'start_a_project'});
+      show(ok ? 'sent' : 'fallback');
+    }).catch(function(){ btn.disabled=false; btn.innerHTML=label; show('fallback'); });
   });
+
+  document.getElementById('try-again').addEventListener('click',function(){
+    document.getElementById('fallback').classList.remove('show');
+    document.getElementById('brief-form').style.display='';
+  });
+
+  document.getElementById('write-another').addEventListener('click',function(){ window.location.href='/start-a-project'; });
 
   document.getElementById('copy').addEventListener('click',function(){
     var t=document.getElementById('brief-text').textContent, b=this;

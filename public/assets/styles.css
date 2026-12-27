@@ -280,3 +280,7 @@ a{color:inherit}
 
 @media (max-width:1024px){.proof-grid{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:1fr}}
 @media (max-width:600px){.proof-grid{grid-template-columns:1fr}.about-list{grid-template-columns:1fr}}
+
+/* H1 kicker */
+.h1-kicker{display:block;font-family:var(--sans);font-size:clamp(14px,1.3vw,17px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1.4;margin-bottom:22px}
+.services-grid .service:nth-child(n+10){background:linear-gradient(180deg,rgba(255,138,42,.06),transparent)}
