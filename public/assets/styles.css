@@ -284,3 +284,20 @@ a{color:inherit}
 /* H1 kicker */
 .h1-kicker{display:block;font-family:var(--sans);font-size:clamp(14px,1.3vw,17px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1.4;margin-bottom:22px}
 .services-grid .service:nth-child(n+10){background:linear-gradient(180deg,rgba(255,138,42,.06),transparent)}
+
+/* Client logo slider. Logo files go in /assets/clients/<name>.png; the brand name shows until a file is added. */
+.logo-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.logo-track{display:flex;align-items:center;gap:28px;width:max-content;animation:scroll 38s linear infinite}
+.logo-marquee:hover .logo-track{animation-play-state:paused}
+.logo-item{display:flex;align-items:center;height:56px;flex:none}
+.logo-item img{height:100%;width:auto;max-width:200px;object-fit:contain;border-radius:10px;box-shadow:0 0 0 1px rgba(11,11,18,.08);transition:transform .3s}
+.logo-item:hover img{transform:translateY(-2px) scale(1.04)}
+.logo-item .logo-name{display:none;font-size:24px;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;opacity:.75}
+.logo-item.no-img img{display:none}
+.logo-item.no-img .logo-name{display:flex;align-items:center;height:100%;padding:0 22px;background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(11,11,18,.08);opacity:1;color:#1d1d28!important;font-size:22px}
+.trust .logo-marquee{margin:18px 0 26px}
+.trust .logo-item img{box-shadow:none}
+.trust .logo-item:hover img{transform:translateY(-2px) scale(1.04)}
+.trust .logo-item .logo-name{color:#fff}
+.clients .logo-item .logo-name{color:#1d1d28}
+@media (prefers-reduced-motion:reduce){.logo-track{animation:none;flex-wrap:wrap;width:auto}}
