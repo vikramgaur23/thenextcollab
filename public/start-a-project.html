@@ -430,7 +430,7 @@
 
   // Clock: visitors in India see Bengaluru time; visitors elsewhere see their own local time too.
   // Uses only the browser's time zone setting. No location or permission is asked for.
-  var clock=document.getElementById('clock'), msg=document.getElementById('clock-msg'), label=document.getElementById('clock-label');
+  var clock=document.getElementById('clock'), msg=document.getElementById('clock-msg'), clockLabel=document.getElementById('clock-label');
   var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
   var inIndia=(tz==='Asia/Kolkata'||tz==='Asia/Calcutta'||tz==='');
   var place=inIndia?'Bengaluru':(tz.split('/').pop()||'').replace(/_/g,' ');
@@ -439,8 +439,8 @@
     var now=new Date();
     var blr=fmt(now,'Asia/Kolkata',true);
     var local=inIndia?blr:fmt(now,tz||undefined,true);
-    if(inIndia){ label.innerHTML='Bengaluru <b>'+blr+'</b>'; }
-    else { label.innerHTML='Your time in '+place+' <b>'+local+'</b> · Bengaluru <b>'+blr.slice(0,5)+'</b>'; }
+    if(inIndia){ clockLabel.innerHTML='Bengaluru <b>'+blr+'</b>'; }
+    else { clockLabel.innerHTML='Your time in '+place+' <b>'+local+'</b> · Bengaluru <b>'+blr.slice(0,5)+'</b>'; }
     var h=parseInt(local.slice(0,2),10), m;
     if(h<5) m='Late night. Big ideas show up at this hour.';
     else if(h<12) m='Good morning. LinkedIn creators are posting.';
